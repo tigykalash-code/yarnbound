@@ -13,7 +13,7 @@ func _ready() -> void:
 	_create_materials()
 	_build_shell()
 	_build_windows()
-	_build_customer_entry()
+	_build_street_doorway()
 	_build_worktable()
 	_build_shelves()
 	_build_lighting()
@@ -73,7 +73,7 @@ func _add_window(center_x: float, prefix: String) -> void:
 	_add_box(prefix + "Crossbar", Vector3(2.05, 0.07, 0.14), Vector3(center_x, 1.62, -5.73), _trim, false)
 	_add_box(prefix + "Sill", Vector3(2.42, 0.16, 0.34), Vector3(center_x, 0.29, -5.62), _wood, false)
 
-func _build_customer_entry() -> void:
+func _build_street_doorway() -> void:
 	for side in [-1.0, 1.0]:
 		_add_box("StreetDoorFrame", Vector3(0.15, 3.0, 0.18), Vector3(side * 1.12, 1.5, -5.78), _trim, false)
 	_add_box("StreetDoorLintel", Vector3(2.35, 0.16, 0.18), Vector3(0.0, 3.02, -5.78), _trim, false)

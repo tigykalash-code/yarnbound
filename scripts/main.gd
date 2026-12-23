@@ -8,6 +8,7 @@ const HANGAR_SCENE: PackedScene = preload("res://scenes/yarn_hangar.tscn")
 var _pause_layer: CanvasLayer
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_setup_environment()
 	_create_locations()
 	_create_player()
