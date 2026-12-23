@@ -71,9 +71,13 @@ jobs:
       - name: Build Windows installer
         shell: pwsh
         run: |
-          $compiler = Join-Path $env:ProgramFiles(x86) "Inno Setup 6\ISCC.exe"
-          if (!(Test-Path $compiler)) {
-            throw "Inno Setup compiler was not found: $compiler"
+          $compilerCandidates = @(
+            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+            "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
+          )
+          $compiler = $compilerCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (!$compiler) {
+            throw "Inno Setup compiler was not found in the standard installation folders."
           }
           & $compiler "installer\Yarnbound.iss"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
