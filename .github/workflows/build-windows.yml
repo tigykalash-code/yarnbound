@@ -1,0 +1,49 @@
+name: Build Windows
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Export Yarnbound for Windows
+    runs-on: windows-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Godot 4.8 and export templates
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.8.0
+          use-dotnet: false
+          include-templates: true
+
+      - name: Validate project
+        shell: pwsh
+        run: godot --headless --editor --path . --quit
+
+      - name: Export standalone Windows executable
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path build | Out-Null
+          godot --headless --path . --export-release "Windows Desktop" "build/Yarnbound.exe"
+          if (!(Test-Path "build/Yarnbound.exe")) {
+            throw "Yarnbound.exe was not created."
+          }
+          Get-Item "build/Yarnbound.exe" | Format-List Name,Length,LastWriteTime
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: Yarnbound-Windows-v0.1.0
+          path: build/Yarnbound.exe
+          if-no-files-found: error
+          retention-days: 30
