@@ -73,5 +73,9 @@ func _on_body_exited(body: Node3D) -> void:
 	get_tree().create_timer(1.0).timeout.connect(_close_if_clear)
 
 func _close_if_clear() -> void:
-	if _is_open and get_overlapping_bodies().is_empty():
-		_set_open(false)
+	if not _is_open:
+		return
+	for body in get_overlapping_bodies():
+		if body is CharacterBody3D:
+			return
+	_set_open(false)
