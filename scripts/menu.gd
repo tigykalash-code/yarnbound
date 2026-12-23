@@ -67,7 +67,7 @@ func _build_menu() -> void:
 	column.add_child(quit_button)
 
 	_controls_label = Label.new()
-	_controls_label.text = "WASD — ходьба     SHIFT — бег\nМышь — осмотр     E — взаимодействие\nESC — пауза / меню"
+	_controls_label.text = "WASD — ходьба     SHIFT — бег     SPACE — прыжок\nМышь — осмотр     E — действие     I — инвентарь\nESC — пауза / закрыть окно"
 	_controls_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_controls_label.add_theme_color_override("font_color", Color("#694c3c"))
 	_controls_label.add_theme_font_size_override("font_size", 14)
@@ -75,7 +75,7 @@ func _build_menu() -> void:
 	column.add_child(_controls_label)
 
 	var version := Label.new()
-	version.text = "EARLY ACCESS PROTOTYPE  •  v0.2.0"
+	version.text = "EARLY ACCESS PROTOTYPE  •  v0.3.0"
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	version.add_theme_color_override("font_color", Color("#a1846b"))
 	version.add_theme_font_size_override("font_size", 11)

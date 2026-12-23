@@ -1,6 +1,6 @@
-; Yarnbound v0.2.0 Windows installer
+; Yarnbound v0.3.0 Windows installer
 #define AppName "Yarnbound"
-#define AppVersion "0.2.0"
+#define AppVersion "0.3.0"
 #define AppPublisher "Yarnbound"
 #define AppExeName "Yarnbound.exe"
 
@@ -12,7 +12,7 @@ AppPublisher={#AppPublisher}
 DefaultDirName={localappdata}\Programs\Yarnbound
 DefaultGroupName={#AppName}
 OutputDir=..\build
-OutputBaseFilename=Yarnbound-Setup-v0.2.0
+OutputBaseFilename=Yarnbound-Setup-v0.3.0
 UninstallDisplayIcon={app}\{#AppExeName}
 ArchitecturesInstallIn64BitMode=x64
 PrivilegesRequired=lowest
