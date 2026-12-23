@@ -68,7 +68,7 @@ func _create_hud() -> void:
 	panel.add_theme_stylebox_override("panel", panel_style)
 
 	var controls := Label.new()
-	controls.text = "YARNBOUND   /   v0.1.0\\nWASD  —  движение\\nSHIFT  —  бег     •     Мышь  —  осмотр\\nESC  —  освободить курсор"
+	controls.text = "YARNBOUND   /   v0.1.0\nWASD  —  движение\nSHIFT  —  бег     •     Мышь  —  осмотр\nESC  —  освободить курсор"
 	controls.add_theme_color_override("font_color", Color("#fff0df"))
 	controls.add_theme_font_size_override("font_size", 15)
 	panel.add_child(controls)

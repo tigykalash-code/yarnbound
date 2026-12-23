@@ -26,9 +26,7 @@
 ## Сборка Windows
 
 Для сборки используется preset Windows Desktop из export_presets.cfg.
-GitHub Actions автоматически запускает сборку Windows при push в main. Готовый Yarnbound.exe появляется в разделе Actions → последний успешный запуск → Artifacts.
-
-Исполняемый файл — portable-приложение: установка не нужна, его можно запускать двойным щелчком.
+GitHub Actions автоматически собирает Windows x86_64 при push в main. В разделе Actions → последний запуск → Artifacts доступны два файла: Yarnbound.exe (portable-версия) и Yarnbound-Setup-v0.1.0.exe (установщик).
 
 ## Разработка
 

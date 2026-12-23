@@ -11,9 +11,9 @@ permissions:
 
 jobs:
   build-windows:
-    name: Export Yarnbound for Windows
+    name: Export and package Yarnbound for Windows
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
 
     steps:
       - name: Checkout repository
@@ -30,6 +30,10 @@ jobs:
         shell: pwsh
         run: godot --headless --editor --path . --quit
 
+      - name: Launch smoke test
+        shell: pwsh
+        run: godot --headless --path . --quit-after 4
+
       - name: Export standalone Windows executable
         shell: pwsh
         run: |
@@ -38,12 +42,29 @@ jobs:
           if (!(Test-Path "build/Yarnbound.exe")) {
             throw "Yarnbound.exe was not created."
           }
-          Get-Item "build/Yarnbound.exe" | Format-List Name,Length,LastWriteTime
 
-      - name: Upload Windows build
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --no-progress -y
+
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          $compiler = Join-Path $env:ProgramFiles(x86) "Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $compiler)) {
+            throw "Inno Setup compiler was not found: $compiler"
+          }
+          & $compiler "installer\Yarnbound.iss"
+          if (!(Test-Path "build/Yarnbound-Setup-v0.1.0.exe")) {
+            throw "Yarnbound installer was not created."
+          }
+
+      - name: Upload Windows application and installer
         uses: actions/upload-artifact@v4
         with:
           name: Yarnbound-Windows-v0.1.0
-          path: build/Yarnbound.exe
+          path: |
+            build/Yarnbound.exe
+            build/Yarnbound-Setup-v0.1.0.exe
           if-no-files-found: error
           retention-days: 30
