@@ -25,6 +25,7 @@ jobs:
           version: 4.8.0
           use-dotnet: false
           include-templates: true
+          cache: false
 
       - name: Locate Godot console executable
         shell: pwsh
