@@ -26,20 +26,40 @@ jobs:
           use-dotnet: false
           include-templates: true
 
+      - name: Locate Godot console executable
+        shell: pwsh
+        run: |
+          $godot = Get-ChildItem -Path "$env:USERPROFILE\godot" -Filter "*_console.exe" | Select-Object -First 1 -ExpandProperty FullName
+          if (!$godot) {
+            throw "Godot console executable was not found."
+          }
+          $godot | Out-File -FilePath "$env:TEMP\godot-path.txt" -Encoding utf8
+          & $godot --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Validate project
         shell: pwsh
-        run: godot --headless --editor --path . --quit
+        run: |
+          $godot = Get-Content "$env:TEMP\godot-path.txt" | Select-Object -First 1
+          & $godot --headless --editor --path . --quit
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Launch smoke test
         shell: pwsh
-        run: godot --headless --path . --quit-after 4
+        run: |
+          $godot = Get-Content "$env:TEMP\godot-path.txt" | Select-Object -First 1
+          & $godot --headless --path . --quit-after 4
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Export standalone Windows executable
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path build | Out-Null
-          godot --headless --path . --export-release "Windows Desktop" "build/Yarnbound.exe"
+          $godot = Get-Content "$env:TEMP\godot-path.txt" | Select-Object -First 1
+          & $godot --headless --verbose --path . --export-release "Windows Desktop" "build/Yarnbound.exe"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (!(Test-Path "build/Yarnbound.exe")) {
+            Get-ChildItem -Force
             throw "Yarnbound.exe was not created."
           }
 
@@ -55,6 +75,7 @@ jobs:
             throw "Inno Setup compiler was not found: $compiler"
           }
           & $compiler "installer\Yarnbound.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (!(Test-Path "build/Yarnbound-Setup-v0.1.0.exe")) {
             throw "Yarnbound installer was not created."
           }
