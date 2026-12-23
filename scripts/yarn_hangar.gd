@@ -1,7 +1,5 @@
 extends Node3D
-## Huge yarn mound made from optimized multimeshes and small collectible skeins.
-
-const PICKUP_SCRIPT: Script = preload("res://scripts/yarn_pickup.gd")
+## Scenic yarn hangar. Skeins are environmental props, not collectibles.
 
 var _floor_material: StandardMaterial3D
 var _wall_material: StandardMaterial3D
@@ -30,18 +28,19 @@ func _material(color: String, roughness: float) -> StandardMaterial3D:
 func _build_shell() -> void:
 	_add_box("HangarFloor", Vector3(36.0, 0.35, 28.0), Vector3(0.0, -0.18, 0.0), _floor_material)
 	_add_box("HangarRoof", Vector3(36.0, 0.35, 28.0), Vector3(0.0, 12.0, 0.0), _wall_material)
-	# The west wall is open where the covered corridor reaches the hangar.
 	_add_box("WestWallRear", Vector3(0.35, 12.0, 11.8), Vector3(-18.0, 5.8, -8.1), _wall_material)
 	_add_box("WestWallFront", Vector3(0.35, 12.0, 11.8), Vector3(-18.0, 5.8, 8.1), _wall_material)
 	_add_box("WestWallAbovePassage", Vector3(0.35, 9.0, 3.8), Vector3(-18.0, 7.5, 0.0), _wall_material)
 	_add_box("EastWall", Vector3(0.35, 12.0, 28.0), Vector3(18.0, 5.8, 0.0), _wall_material)
 	_add_box("BackWall", Vector3(36.0, 12.0, 0.35), Vector3(0.0, 5.8, -14.0), _wall_material)
 	_add_box("FrontWall", Vector3(36.0, 12.0, 0.35), Vector3(0.0, 5.8, 14.0), _wall_material)
+
 	for x in [-16.0, 16.0]:
 		for z in [-11.0, 0.0, 11.0]:
 			_add_box("SupportColumn", Vector3(0.32, 11.2, 0.32), Vector3(x, 5.6, z), _metal_material, false)
 	for z in [-10.0, -3.0, 4.0, 11.0]:
 		_add_box("RoofTruss", Vector3(35.0, 0.24, 0.3), Vector3(0.0, 11.1, z), _metal_material, false)
+
 	var sign := Label3D.new()
 	sign.text = "ГОРЫ ЦВЕТНОЙ ПРЯЖИ"
 	sign.position = Vector3(-14.5, 4.0, 0.0)
@@ -58,6 +57,7 @@ func _build_yarn_mountain() -> void:
 		Color("#78a4bf"), Color("#c5a078"), Color("#bd7894"),
 		Color("#89a6bb"), Color("#d2a45e"), Color("#a0a47a")
 	]
+
 	var ball_mesh := SphereMesh.new()
 	ball_mesh.radius = 0.36
 	ball_mesh.height = 0.72
@@ -73,7 +73,6 @@ func _build_yarn_mountain() -> void:
 	var ball_colors: Array[Color] = []
 	var ring_transforms: Array[Transform3D] = []
 	var ring_colors: Array[Color] = []
-	var pickup_specs: Array[Dictionary] = []
 	var index := 0
 
 	for layer in range(12):
@@ -88,44 +87,31 @@ func _build_yarn_mountain() -> void:
 				var y := radius + float(layer) * 0.60 + float((column + depth_index) % 2) * 0.035
 				var position := Vector3(x, y, z)
 				var color := yarn_colors[index % yarn_colors.size()]
-				var collectible := (layer == 0 and depth_index >= 12 and column % 4 == 1) or (layer == 1 and depth_index >= 12 and column % 5 == 2)
-				if collectible:
-					pickup_specs.append({"position": position, "radius": radius, "color": color, "index": index})
-				else:
-					var scale_factor := radius / 0.36
-					ball_transforms.append(Transform3D(Basis().scaled(Vector3.ONE * scale_factor), position))
-					ball_colors.append(color)
-					for band in range(2):
-						var rotation := Basis().rotated(Vector3.RIGHT, deg_to_rad(48.0 + float(band) * 72.0))
-						rotation = rotation.rotated(Vector3.UP, deg_to_rad(float((index * 19 + band * 37) % 180)))
-						ring_transforms.append(Transform3D(rotation.scaled(Vector3.ONE * scale_factor), position))
-						ring_colors.append(color.lightened(0.15))
+				var scale_factor := radius / 0.36
+				ball_transforms.append(Transform3D(Basis().scaled(Vector3.ONE * scale_factor), position))
+				ball_colors.append(color)
+				for band in range(2):
+					var rotation := Basis().rotated(Vector3.RIGHT, deg_to_rad(48.0 + float(band) * 72.0))
+					rotation = rotation.rotated(Vector3.UP, deg_to_rad(float((index * 19 + band * 37) % 180)))
+					ring_transforms.append(Transform3D(rotation.scaled(Vector3.ONE * scale_factor), position))
+					ring_colors.append(color.lightened(0.15))
 				index += 1
 
-	_add_multimesh("YarnMountainBalls", ball_mesh, ball_transforms, ball_colors, true)
-	_add_multimesh("YarnMountainStrands", ring_mesh, ring_transforms, ring_colors, true)
+	_add_multimesh("YarnMountainBalls", ball_mesh, ball_transforms, ball_colors)
+	_add_multimesh("YarnMountainStrands", ring_mesh, ring_transforms, ring_colors)
 
-	for spec in pickup_specs:
-		_add_collectible_skein(spec)
-
-	# A low invisible barrier keeps the player on the accessible edge of the mound.
-	var mound_blocker := StaticBody3D.new()
-	mound_blocker.name = "MountainBaseCollision"
+	# A low barrier marks the climbable edge; the mountain remains scenery for now.
+	var blocker := StaticBody3D.new()
+	blocker.name = "MountainBaseCollision"
 	var blocker_shape := BoxShape3D.new()
 	blocker_shape.size = Vector3(18.0, 1.35, 7.4)
 	var blocker_collision := CollisionShape3D.new()
 	blocker_collision.shape = blocker_shape
-	mound_blocker.position = Vector3(0.0, 0.68, -0.65)
-	mound_blocker.add_child(blocker_collision)
-	add_child(mound_blocker)
+	blocker.position = Vector3(0.0, 0.68, -0.65)
+	blocker.add_child(blocker_collision)
+	add_child(blocker)
 
-func _add_multimesh(
-	instance_name: String,
-	mesh: Mesh,
-	transforms: Array[Transform3D],
-	colors: Array[Color],
-	use_vertex_colors: bool
-) -> void:
+func _add_multimesh(instance_name: String, mesh: Mesh, transforms: Array[Transform3D], colors: Array[Color]) -> void:
 	if transforms.is_empty():
 		return
 	var multi := MultiMesh.new()
@@ -137,7 +123,7 @@ func _add_multimesh(
 		multi.set_instance_transform(i, transforms[i])
 		multi.set_instance_color(i, colors[i])
 	var material := StandardMaterial3D.new()
-	material.vertex_color_use_as_albedo = use_vertex_colors
+	material.vertex_color_use_as_albedo = true
 	material.albedo_color = Color.WHITE
 	material.roughness = 1.0
 	var instance := MultiMeshInstance3D.new()
@@ -146,62 +132,13 @@ func _add_multimesh(
 	instance.material_override = material
 	add_child(instance)
 
-func _add_collectible_skein(spec: Dictionary) -> void:
-	var position: Vector3 = spec["position"]
-	var radius: float = float(spec["radius"])
-	var color: Color = spec["color"]
-	var area := Area3D.new()
-	area.name = "YarnPickup_%02d" % int(spec["index"])
-	area.set_script(PICKUP_SCRIPT)
-	area.set("yarn_color_name", _color_name(color))
-	area.position = position
-	area.collision_layer = 2
-	area.collision_mask = 0
-	var collision := CollisionShape3D.new()
-	var shape := SphereShape3D.new()
-	shape.radius = radius * 1.25
-	collision.shape = shape
-	area.add_child(collision)
-
-	var yarn_material := _material(color.to_html(false), 1.0)
-	var ball_mesh := SphereMesh.new()
-	ball_mesh.radius = radius
-	ball_mesh.height = radius * 2.0
-	ball_mesh.radial_segments = 16
-	ball_mesh.rings = 10
-	var sphere := MeshInstance3D.new()
-	sphere.mesh = ball_mesh
-	sphere.material_override = yarn_material
-	area.add_child(sphere)
-
-	var ring_mesh := TorusMesh.new()
-	ring_mesh.inner_radius = radius * 0.82
-	ring_mesh.outer_radius = radius * 0.9
-	var strand := MeshInstance3D.new()
-	strand.mesh = ring_mesh
-	strand.rotation_degrees = Vector3(48.0, 30.0, 12.0)
-	strand.material_override = _material(color.lightened(0.15).to_html(false), 1.0)
-	area.add_child(strand)
-	add_child(area)
-
-func _color_name(color: Color) -> String:
-	if color.r > 0.7 and color.b > 0.45:
-		return "Розовая"
-	if color.g > color.r and color.g > color.b:
-		return "Зелёная"
-	if color.b > color.r and color.b > color.g:
-		return "Голубая"
-	if color.r > 0.7 and color.g > 0.55:
-		return "Жёлтая"
-	return "Цветная"
-
 func _build_storage_details() -> void:
 	for x in [-15.5, 15.5]:
 		for z in [-8.0, 0.0, 8.0]:
 			_add_box("StorageRack", Vector3(0.8, 3.8, 5.6), Vector3(x, 1.9, z), _metal_material, false)
 			for shelf_y in [0.8, 2.0, 3.2]:
 				_add_box("RackShelf", Vector3(1.1, 0.14, 5.4), Vector3(x, shelf_y, z), _wood_material, false)
-	_add_box("WorkZoneMat", Vector3(6.0, 0.04, 4.0), Vector3(-11.0, 0.025, 8.0), _wood_material, false)
+	_add_box("RestAreaMat", Vector3(6.0, 0.04, 4.0), Vector3(-11.0, 0.025, 8.0), _wood_material, false)
 
 func _build_lighting() -> void:
 	var world_light := DirectionalLight3D.new()
@@ -220,31 +157,20 @@ func _build_lighting() -> void:
 			lamp.shadow_enabled = false
 			add_child(lamp)
 
-func _add_box(
-	object_name: String,
-	size: Vector3,
-	position: Vector3,
-	material: Material,
-	solid: bool = true
-) -> Node3D:
-	var root: Node3D
-	if solid:
-		root = StaticBody3D.new()
-	else:
-		root = Node3D.new()
+func _add_box(object_name: String, size: Vector3, position: Vector3, material: Material, solid: bool = true) -> void:
+	var root: Node3D = StaticBody3D.new() if solid else Node3D.new()
 	root.name = object_name
 	root.position = position
 	add_child(root)
-	var box_mesh := BoxMesh.new()
-	box_mesh.size = size
-	var mesh_instance := MeshInstance3D.new()
-	mesh_instance.mesh = box_mesh
-	mesh_instance.material_override = material
-	root.add_child(mesh_instance)
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var instance := MeshInstance3D.new()
+	instance.mesh = mesh
+	instance.material_override = material
+	root.add_child(instance)
 	if solid:
 		var collision := CollisionShape3D.new()
 		var shape := BoxShape3D.new()
 		shape.size = size
 		collision.shape = shape
 		(root as StaticBody3D).add_child(collision)
-	return root
