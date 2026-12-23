@@ -212,7 +212,7 @@ func _create_hud() -> void:
 	_coins_label.add_theme_color_override("font_color", Color("#f0d5ad"))
 	info_column.add_child(_coins_label)
 	_toys_label = Label.new()
-	_toys_label.text = "Игрушки: 0  •  I — инвентарь"
+	_toys_label.text = "Игрушки: 0  •  E — инвентарь"
 	_toys_label.add_theme_color_override("font_color", Color("#f0d5ad"))
 	info_column.add_child(_toys_label)
 	layer.add_child(info_panel)
@@ -463,7 +463,7 @@ func _on_yarn_changed(total: int) -> void:
 
 func _on_economy_changed(coins: int, toys: int) -> void:
 	_coins_label.text = "Монеты: %d" % coins
-	_toys_label.text = "Игрушки: %d  •  I — инвентарь" % toys
+	_toys_label.text = "Игрушки: %d  •  E — инвентарь" % toys
 	_refresh_inventory_ui()
 	_refresh_crafting_ui()
 

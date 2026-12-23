@@ -67,7 +67,7 @@ func _build_menu() -> void:
 	column.add_child(quit_button)
 
 	_controls_label = Label.new()
-	_controls_label.text = "WASD — ходьба     SHIFT — бег     SPACE — прыжок\nМышь — осмотр     E — действие     I — инвентарь\nESC — пауза / закрыть окно"
+	_controls_label.text = "WASD — ходьба     SHIFT — бег     SPACE — прыжок\nМышь — осмотр     ПКМ — действие     E — инвентарь\nESC — пауза / закрыть окно"
 	_controls_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_controls_label.add_theme_color_override("font_color", Color("#694c3c"))
 	_controls_label.add_theme_font_size_override("font_size", 14)
