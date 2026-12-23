@@ -18,6 +18,11 @@ var _pause_layer: CanvasLayer
 var _crafting_layer: CanvasLayer
 var _inventory_layer: CanvasLayer
 var _crafting_status: Label
+var _craft_progress: ProgressBar
+var _knit_timer: Timer
+var _knit_tween: Tween
+var _knit_recipe_id: String = ""
+var _is_knitting: bool = false
 var _inventory_details: Label
 var _recipe_buttons: Dictionary = {}
 var _customer_timer: Timer
@@ -278,6 +283,18 @@ func _create_crafting_ui() -> void:
 	_crafting_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_crafting_status.add_theme_color_override("font_color", Color("#765843"))
 	column.add_child(_crafting_status)
+	_craft_progress = ProgressBar.new()
+	_craft_progress.min_value = 0.0
+	_craft_progress.max_value = 100.0
+	_craft_progress.value = 0.0
+	_craft_progress.custom_minimum_size = Vector2(0.0, 16.0)
+	_craft_progress.visible = false
+	column.add_child(_craft_progress)
+	_knit_timer = Timer.new()
+	_knit_timer.one_shot = true
+	_knit_timer.wait_time = 2.8
+	_knit_timer.timeout.connect(_finish_knitting)
+	add_child(_knit_timer)
 	var intro := Label.new()
 	intro.text = "Выбери рецепт. Пряжа спишется только после успешного вязания."
 	intro.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -326,6 +343,37 @@ func _refresh_crafting_ui() -> void:
 		button.disabled = _player.yarn_count < cost
 
 func _craft_recipe(recipe_id: String) -> void:
+	if _is_knitting:
+		return
+	var recipe: Dictionary = _player.get_recipe_data(recipe_id)
+	if recipe.is_empty():
+		return
+	var yarn_cost := int(recipe.get("yarn_cost", 0))
+	if _player.yarn_count < yarn_cost:
+		_crafting_status.text = "Не хватает пряжи: нужно %d мотка." % yarn_cost
+		_player.show_notice("Для этого рецепта нужно ещё немного пряжи.")
+		return
+	_is_knitting = true
+	_knit_recipe_id = recipe_id
+	_crafting_status.text = "Вяжем: %s…" % String(recipe.get("name", recipe_id))
+	_craft_progress.value = 0.0
+	_craft_progress.visible = true
+	for button in _recipe_buttons.values():
+		(button as Button).disabled = true
+	if _knit_tween != null and _knit_tween.is_running():
+		_knit_tween.kill()
+	_knit_tween = create_tween()
+	_knit_tween.tween_property(_craft_progress, "value", 100.0, 2.8)
+	_knit_timer.start()
+
+func _finish_knitting() -> void:
+	if not _is_knitting:
+		return
+	var recipe_id := _knit_recipe_id
+	_is_knitting = false
+	_knit_recipe_id = ""
+	_craft_progress.visible = false
+	_craft_progress.value = 0.0
 	_player.craft_toy(recipe_id)
 	_refresh_crafting_ui()
 	_refresh_inventory_ui()
@@ -338,6 +386,9 @@ func _open_crafting_menu() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func _close_crafting_menu() -> void:
+	if _is_knitting:
+		_player.show_notice("Нужно закончить вязание — осталось совсем немного!")
+		return
 	_crafting_layer.visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
