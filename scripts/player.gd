@@ -9,10 +9,10 @@ signal inventory_requested
 signal toy_crafted(toy_id: String)
 
 const TOY_RECIPES: Dictionary = {
-	"rabbit": {"name": "Зайчик", "yarn_cost": 4, "price": 22, "color": Color("#d98b9d")},
-	"bear": {"name": "Медвежонок", "yarn_cost": 5, "price": 26, "color": Color("#d6a36f")},
-	"cat": {"name": "Котик", "yarn_cost": 4, "price": 24, "color": Color("#8faea4")},
-	"star": {"name": "Звёздочка", "yarn_cost": 3, "price": 18, "color": Color("#e7c76d")}
+	"rabbit": {"name": "Зайчик", "yarn_cost": 4, "price": 22},
+	"bear": {"name": "Медвежонок", "yarn_cost": 5, "price": 26},
+	"cat": {"name": "Котик", "yarn_cost": 4, "price": 24},
+	"star": {"name": "Звёздочка", "yarn_cost": 3, "price": 18}
 }
 
 @export var walk_speed: float = 4.2

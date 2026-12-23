@@ -53,8 +53,8 @@ func _build_room_shell() -> void:
 	_add_box("RightWallAbovePassage", Vector3(0.35, 1.4, 2.6), Vector3(7.0, 3.5, 0.0), _wall_material)
 
 	# Lower rear wall sections leave a central entrance for the visiting cats.
-	_add_box("BackWallLowerLeft", Vector3(5.9, 1.2, 0.35), Vector3(-4.05, 0.6, -6.0), _wall_material)
-	_add_box("BackWallLowerRight", Vector3(5.9, 1.2, 0.35), Vector3(4.05, 0.6, -6.0), _wall_material)
+	_add_box("BackWallLowerLeft", Vector3(5.9, 0.26, 0.35), Vector3(-4.05, 0.13, -6.0), _wall_material)
+	_add_box("BackWallLowerRight", Vector3(5.9, 0.26, 0.35), Vector3(4.05, 0.13, -6.0), _wall_material)
 	_add_box("BackWallUpper", Vector3(14.0, 1.2, 0.35), Vector3(0.0, 3.6, -6.0), _wall_material)
 	# These panels preserve the two large window openings and the cat doorway.
 	_add_box("BackWallLeftOuter", Vector3(2.1, 2.4, 0.35), Vector3(-5.95, 2.4, -6.0), _wall_material)
@@ -73,19 +73,19 @@ func _build_windows() -> void:
 
 func _add_window(center_x: float, window_name: String) -> void:
 	# No opaque backing wall sits behind the panes; the street remains visible.
-	_add_box(window_name + "Glass", Vector3(2.0, 1.72, 0.035), Vector3(center_x, 2.4, -5.79), _glass_material, false)
+	_add_box(window_name + "Glass", Vector3(2.0, 2.4, 0.035), Vector3(center_x, 1.62, -5.79), _glass_material, false)
 	for side in [-1.0, 1.0]:
 		_add_box(
 			window_name + "SideFrame",
-			Vector3(0.12, 2.05, 0.13),
-			Vector3(center_x + side * 1.08, 2.4, -5.76),
+			Vector3(0.12, 2.48, 0.13),
+			Vector3(center_x + side * 1.08, 1.62, -5.76),
 			_trim_material,
 			false
 		)
-	_add_box(window_name + "TopFrame", Vector3(2.28, 0.12, 0.13), Vector3(center_x, 3.42, -5.76), _trim_material, false)
-	_add_box(window_name + "BottomFrame", Vector3(2.28, 0.12, 0.13), Vector3(center_x, 1.38, -5.76), _trim_material, false)
-	_add_box(window_name + "Crossbar", Vector3(2.05, 0.07, 0.14), Vector3(center_x, 2.4, -5.73), _trim_material, false)
-	_add_box(window_name + "Sill", Vector3(2.42, 0.16, 0.34), Vector3(center_x, 1.29, -5.62), _wood_material, false)
+	_add_box(window_name + "TopFrame", Vector3(2.28, 0.12, 0.13), Vector3(center_x, 2.92, -5.76), _trim_material, false)
+	_add_box(window_name + "BottomFrame", Vector3(2.28, 0.12, 0.13), Vector3(center_x, 0.36, -5.76), _trim_material, false)
+	_add_box(window_name + "Crossbar", Vector3(2.05, 0.07, 0.14), Vector3(center_x, 1.62, -5.73), _trim_material, false)
+	_add_box(window_name + "Sill", Vector3(2.42, 0.16, 0.34), Vector3(center_x, 0.29, -5.62), _wood_material, false)
 
 func _build_customer_entry() -> void:
 	# Cats walk in from the sidewalk through the doorway between the windows.
