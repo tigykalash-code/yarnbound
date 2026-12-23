@@ -45,11 +45,18 @@ jobs:
           & $godot --headless --editor --path . --quit
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Launch smoke test
+      - name: Launch main menu smoke test
         shell: pwsh
         run: |
           $godot = Get-Content "$env:TEMP\godot-path.txt" | Select-Object -First 1
           & $godot --headless --path . --quit-after 4
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Launch gameplay smoke test
+        shell: pwsh
+        run: |
+          $godot = Get-Content "$env:TEMP\godot-path.txt" | Select-Object -First 1
+          & $godot --headless --path . res://scenes/main.tscn --quit-after 6
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Export standalone Windows executable
@@ -81,16 +88,16 @@ jobs:
           }
           & $compiler "installer\Yarnbound.iss"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          if (!(Test-Path "build/Yarnbound-Setup-v0.1.0.exe")) {
+          if (!(Test-Path "build/Yarnbound-Setup-v0.2.0.exe")) {
             throw "Yarnbound installer was not created."
           }
 
       - name: Upload Windows application and installer
         uses: actions/upload-artifact@v4
         with:
-          name: Yarnbound-Windows-v0.1.0
+          name: Yarnbound-Windows-v0.2.0
           path: |
             build/Yarnbound.exe
-            build/Yarnbound-Setup-v0.1.0.exe
+            build/Yarnbound-Setup-v0.2.0.exe
           if-no-files-found: error
           retention-days: 30

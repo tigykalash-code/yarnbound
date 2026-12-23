@@ -17,7 +17,7 @@ func _ready() -> void:
 	_build_door()
 	_build_worktable()
 	_build_shelves()
-	_build_yarn_mountain()
+	_build_sales_counter()
 	_build_lighting_details()
 
 
@@ -84,9 +84,9 @@ func _add_window(center_x: float, window_name: String) -> void:
 
 
 func _build_door() -> void:
-	_add_box("DoorPanel", Vector3(1.72, 2.78, 0.14), Vector3(0.0, 1.39, 5.78), _dark_wood_material)
+	# Decorative shop door; E teleports the player into the yarn hangar.
+	_add_box("ShopDoorPanel", Vector3(1.72, 2.78, 0.14), Vector3(0.0, 1.39, 5.78), _dark_wood_material, false)
 	_add_box("DoorInset", Vector3(1.35, 2.35, 0.035), Vector3(0.0, 1.42, 5.69), _wood_material, false)
-
 	for side in [-1.0, 1.0]:
 		_add_box("DoorFrame", Vector3(0.14, 2.95, 0.2), Vector3(side * 0.96, 1.48, 5.72), _trim_material, false)
 	_add_box("DoorLintel", Vector3(2.05, 0.16, 0.2), Vector3(0.0, 2.98, 5.72), _trim_material, false)
@@ -100,6 +100,27 @@ func _build_door() -> void:
 	handle.material_override = _trim_material
 	add_child(handle)
 
+	var sign := Label3D.new()
+	sign.text = "АНГАР С ПРЯЖЕЙ"
+	sign.position = Vector3(0.0, 3.35, 5.72)
+	sign.font_size = 48
+	sign.pixel_size = 0.008
+	sign.modulate = Color("#fff0dc")
+	add_child(sign)
+
+	_add_interaction_area(
+		"DoorToHangar",
+		Vector3(0.0, 1.1, 4.75),
+		Vector3(2.0, 2.3, 1.8),
+		"res://scripts/door_interactable.gd",
+		{
+			"display_name": "Дверь в ангар",
+			"prompt_text": "E — перейти в ангар с пряжей",
+			"destination_position": Vector3(30.0, 0.05, 9.4),
+			"destination_yaw": 0.0,
+			"destination_message": "Ты вошёл в большой ангар с пряжей."
+		}
+	)
 
 func _build_worktable() -> void:
 	var table_position := Vector3(-2.25, 0.0, 1.1)
@@ -131,37 +152,115 @@ func _build_worktable() -> void:
 
 
 func _build_shelves() -> void:
+	# Display shelves for finished crochet toys.
 	for shelf_index in range(3):
-		var shelf_y := 0.82 + float(shelf_index) * 1.22
-		_add_box(
-			"WallShelf",
-			Vector3(0.6, 0.13, 3.8),
-			Vector3(-6.35, shelf_y, -0.55),
-			_wood_material
-		)
-		for support_z in [-2.2, 1.1]:
-			_add_box(
-				"ShelfBracket",
-				Vector3(0.45, 0.5, 0.12),
-				Vector3(-6.58, shelf_y - 0.29, support_z),
-				_dark_wood_material,
-				false
-			)
+		var shelf_y := 0.82 + float(shelf_index) * 1.18
+		_add_box("ToyDisplayShelf", Vector3(0.62, 0.14, 4.1), Vector3(6.35, shelf_y, -0.45), _wood_material)
+		_add_box("ToyShelfBack", Vector3(0.12, 0.85, 4.1), Vector3(6.68, shelf_y + 0.45, -0.45), _dark_wood_material, false)
 
-	var shelf_colors: Array[Color] = [
-		Color("#d98b9d"),
-		Color("#e5bd72"),
-		Color("#86aaa0"),
-		Color("#9b91bd"),
-		Color("#e5d8bf"),
-		Color("#c87856")
-	]
-	for index in range(shelf_colors.size()):
-		var row := index / 3
-		var column := index % 3
-		var ball_position := Vector3(-6.02, 1.12 + float(row) * 1.22, -1.7 + float(column) * 1.1)
-		_add_yarn_ball(ball_position, 0.28, shelf_colors[index], "ShelfYarn" + str(index))
+	_add_plush_toy(Vector3(5.93, 1.34, -1.65), Color("#d98b9d"), "Зайчик")
+	_add_plush_toy(Vector3(5.93, 1.34, -0.35), Color("#e5bd72"), "Медвежонок")
+	_add_plush_toy(Vector3(5.93, 1.34, 1.0), Color("#8faea4"), "Котик")
+	_add_plush_toy(Vector3(5.93, 2.52, -1.0), Color("#9b91bd"), "Звёздочка")
+	_add_plush_toy(Vector3(5.93, 2.52, 0.75), Color("#d77b61"), "Грибочек")
 
+	var header := Label3D.new()
+	header.text = "ВЯЗАНЫЕ ИГРУШКИ"
+	header.position = Vector3(6.1, 3.35, -0.4)
+	header.rotation_degrees.y = -90.0
+	header.font_size = 38
+	header.pixel_size = 0.008
+	header.modulate = Color("#fff0dc")
+	add_child(header)
+
+
+func _add_plush_toy(position: Vector3, color: Color, toy_name: String) -> void:
+	var root := Node3D.new()
+	root.name = toy_name
+	root.position = position
+	root.rotation_degrees.y = 90.0
+	add_child(root)
+
+	var plush_material := StandardMaterial3D.new()
+	plush_material.albedo_color = color
+	plush_material.roughness = 1.0
+
+	var body_mesh := SphereMesh.new()
+	body_mesh.radius = 0.28
+	body_mesh.height = 0.62
+	var body := MeshInstance3D.new()
+	body.mesh = body_mesh
+	body.scale = Vector3(1.0, 1.05, 0.82)
+	body.material_override = plush_material
+	root.add_child(body)
+
+	for ear_x in [-0.15, 0.15]:
+		var ear_mesh := SphereMesh.new()
+		ear_mesh.radius = 0.105
+		ear_mesh.height = 0.32
+		var ear := MeshInstance3D.new()
+		ear.mesh = ear_mesh
+		ear.position = Vector3(ear_x, 0.31, 0.0)
+		ear.scale = Vector3(0.72, 1.0, 0.72)
+		ear.material_override = plush_material
+		root.add_child(ear)
+
+
+func _build_sales_counter() -> void:
+	_add_box("SalesCounterBody", Vector3(2.2, 0.92, 1.15), Vector3(3.9, 0.52, -0.65), _dark_wood_material)
+	_add_box("SalesCounterTop", Vector3(2.35, 0.14, 1.28), Vector3(3.9, 1.05, -0.65), _wood_material)
+	_add_box("CashRegisterBase", Vector3(0.48, 0.18, 0.36), Vector3(3.9, 1.2, -0.65), _trim_material, false)
+
+	var register_screen := MeshInstance3D.new()
+	var screen_mesh := BoxMesh.new()
+	screen_mesh.size = Vector3(0.42, 0.28, 0.07)
+	register_screen.mesh = screen_mesh
+	register_screen.position = Vector3(3.9, 1.4, -0.65)
+	register_screen.material_override = _dark_wood_material
+	add_child(register_screen)
+
+	var sign := Label3D.new()
+	sign.text = "КАССА"
+	sign.position = Vector3(3.9, 2.0, -0.65)
+	sign.font_size = 42
+	sign.pixel_size = 0.008
+	sign.modulate = Color("#fff0dc")
+	add_child(sign)
+
+	_add_interaction_area(
+		"ToySalesCounter",
+		Vector3(3.0, 1.0, -0.65),
+		Vector3(1.7, 2.0, 1.8),
+		"res://scripts/shop_counter.gd",
+		{
+			"display_name": "Прилавок магазина",
+			"prompt_text": "E — поговорить с продавцом"
+		}
+	)
+
+
+func _add_interaction_area(
+	object_name: String,
+	position: Vector3,
+	box_size: Vector3,
+	script_path: String,
+	properties: Dictionary
+) -> Area3D:
+	var area := Area3D.new()
+	area.name = object_name
+	area.set_script(load(script_path))
+	for property_name in properties:
+		area.set(property_name, properties[property_name])
+	area.position = position
+	area.collision_layer = 2
+	area.collision_mask = 0
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = box_size
+	collision.shape = shape
+	area.add_child(collision)
+	add_child(area)
+	return area
 
 func _build_yarn_mountain() -> void:
 	var yarn_colors: Array[Color] = [
